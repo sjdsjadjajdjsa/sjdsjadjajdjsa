@@ -1,0 +1,23 @@
+name: update contributions
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh api graphql -f query='query{user(login:"${{ github.repository_owner }}"){contributionsCollection{contributionCalendar{totalContributions}}}}' --jq '.data.user.contributionsCollection.contributionCalendar.totalContributions')
+          n=$(python3 -c "print(f'{$n:,}')")
+          printf '# Colin Jaxon\n\nCalifornia\n\n**%s** contributions in the last year\n' "$n" > README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update contributions" && git push || echo "no change"
