@@ -2,4 +2,4 @@
 
 California
 
-**1,266** contributions in the last year
+**1,270** contributions in the last year
